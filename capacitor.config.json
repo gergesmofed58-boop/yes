@@ -1,0 +1,12 @@
+{
+  "appId": "com.hodory.app",
+  "appName": "حضوري",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#047857",
+    "allowMixedContent": false
+  }
+}

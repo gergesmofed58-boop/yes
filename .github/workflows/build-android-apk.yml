@@ -1,0 +1,98 @@
+name: Build Hodory Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - master
+
+jobs:
+  build-android-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Install project dependencies
+        run: npm install --legacy-peer-deps
+
+      - name: Build web app (dist/)
+        run: npm run build
+
+      - name: Install Capacitor Android tooling
+        run: npm install --no-save --legacy-peer-deps @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/local-notifications@7 @capgo/capacitor-native-biometric@7
+
+      - name: Initialize Android project
+        run: |
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+
+      - name: Configure Android permissions (GPS, Alarms, Notifications & Biometrics)
+        run: |
+          node --input-type=commonjs -e '
+          const fs = require("fs");
+          const manifestPath = "android/app/src/main/AndroidManifest.xml";
+          let xml = fs.readFileSync(manifestPath, "utf8");
+          const perms = [
+            "android.permission.ACCESS_FINE_LOCATION",
+            "android.permission.ACCESS_COARSE_LOCATION",
+            "android.permission.POST_NOTIFICATIONS",
+            "android.permission.SCHEDULE_EXACT_ALARM",
+            "android.permission.RECEIVE_BOOT_COMPLETED",
+            "android.permission.VIBRATE",
+            "android.permission.USE_BIOMETRIC",
+            "android.permission.USE_FINGERPRINT"
+          ];
+          const toInsert = perms
+            .filter((p) => !xml.includes(p))
+            .map((p) => `    <uses-permission android:name="${p}" />`)
+            .join("\n");
+          if (toInsert) {
+            xml = xml.replace("<application", `${toInsert}\n\n    <application`);
+            fs.writeFileSync(manifestPath, xml, "utf8");
+          }
+          '
+
+      - name: Generate Hodory Android app icon and splash screen
+        run: |
+          mkdir -p resources
+          if [ -f "public/pwa-512x512.png" ]; then
+            cp public/pwa-512x512.png resources/icon.png
+            cp public/pwa-512x512.png resources/splash.png
+            npx -y @capacitor/assets generate --android --iconBackgroundColor '#047857' --iconBackgroundColorDark '#0B1120' --splashBackgroundColor '#047857' --splashBackgroundColorDark '#0B1120' || true
+          fi
+
+      - name: Sync web bundle into Android project
+        run: npx cap sync android
+
+      - name: Build installable Android APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Rename output APK
+        run: |
+          mkdir -p apk-output
+          cp android/app/build/outputs/apk/debug/app-debug.apk apk-output/Hodory-Android.apk
+
+      - name: Upload Hodory Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Hodory-Android-APK
+          path: apk-output/Hodory-Android.apk
+          retention-days: 30

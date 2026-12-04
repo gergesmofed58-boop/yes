@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="hodoryBg" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#064E3B" />
+      <stop offset="55%" stop-color="#047857" />
+      <stop offset="100%" stop-color="#059669" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#hodoryBg)" />
+  <!-- Circular clock dial with gap at upper-right for checkmark -->
+  <path
+    d="M342 138 A144 144 0 1 0 386 196"
+    stroke="#FFFFFF"
+    stroke-width="22"
+    stroke-linecap="round"
+    fill="none"
+  />
+  <!-- Bold checkmark emerging cleanly from the clock dial -->
+  <path
+    d="M196 244 L248 296 L396 136"
+    stroke="#FFFFFF"
+    stroke-width="34"
+    stroke-linecap="square"
+    stroke-linejoin="miter"
+    fill="none"
+  />
+  <!-- Warm gold 12, 3, 6, 9 o'clock accent dots -->
+  <circle cx="256" cy="144" r="10" fill="#D4AF6A" />
+  <circle cx="368" cy="256" r="10" fill="#D4AF6A" />
+  <circle cx="256" cy="368" r="10" fill="#D4AF6A" />
+  <circle cx="144" cy="256" r="10" fill="#D4AF6A" />
+</svg>
